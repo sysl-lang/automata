@@ -14,8 +14,8 @@
 
 package {
   name    = "automata"
-  version = "0.1.1"
-  sysl    = "0.21.0"
+  version = "0.1.2"
+  sysl    = "0.22.0"
 }
 
 optimization = "2"
@@ -31,6 +31,6 @@ requires {
 // `parsing` reads RLE and rule notation; `syslui-sdl` is the viewer, and reaches syslUI, SDL3 and
 // PlutoVG through it.
 dependencies {
-  parsing    { git = "github.com/sysl-lang/parsing",    version = "0.14.2" }
-  syslui-sdl { git = "github.com/sysl-lang/syslui-sdl", version = "0.2.40" }
+  parsing    { git = "github.com/sysl-lang/parsing",    version = "0.15.6" }
+  syslui-sdl { git = "github.com/sysl-lang/syslui-sdl", version = "0.2.41" }
 }
