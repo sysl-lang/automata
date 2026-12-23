@@ -371,6 +371,21 @@ model_tick()
     tick(m, 100.0)
     assert_eq(m.generation.read(), i64(5 + MOST_PER_FRAME))
 
+@test("a paused viewer lets the window sleep, and the sleep owes no generations when it runs again")
+model_rests()
+    val m = model(grid(16, 16, Torus), life())
+
+    m.speed = 3
+    assert(frame(m, 0.25), "paused")
+    m.running = true
+    assert(!frame(m, 3600.0), "running")
+    assert_eq(m.generation.read(), 0)
+    assert(!frame(m, 0.25))
+    assert(!frame(m, 0.25))
+    assert_eq(m.generation.read(), 5)
+    m.running = false
+    assert(frame(m, 0.25), "paused again")
+
 @test("at every speed ten seconds of sixtieths owe ten seconds' generations, and the status line names that speed")
 model_pacing()
     for i in 0..<int(SPEEDS.len)

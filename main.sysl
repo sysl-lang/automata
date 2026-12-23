@@ -26,7 +26,7 @@
 // are seven jumps, not two million steps.
 
 import sh.sysl.ui.{Rect, render, pluto_canvas, fraction}
-import sh.sysl.ui_sdl.{app, run, system_font}
+import sh.sysl.ui_sdl.{app, rest, run, system_font}
 import sh.sysl.plutovg
 import sh.sysl.parsing.{Span, error, source_of}
 import sysl.buf.{Buf, buf}
@@ -60,7 +60,7 @@ main(args: []string) -> Result[unit, string]
 
     if o.shot == ""
         return run(app("automata", () -> screen(m), () -> GROUND, WIDTH, HEIGHT,
-                       on_event = e -> shortcut(m, e), on_frame = dt -> tick(m, dt)))
+                       on_event = e -> shortcut(m, e), on_frame = dt -> if frame(m, dt) then rest()))
 
     m.advance_at_once(o.generations)
 

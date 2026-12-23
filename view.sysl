@@ -82,6 +82,8 @@ struct Model
     multi: bool
     hashed: MultiUniverse
     sheet: Grid
+    // Whether the last frame let the window sleep.
+    slept: bool
 
     // Something the status line shows has changed.
     touched(*self) = self.generation.set(self.generation.read())
@@ -427,7 +429,7 @@ end Model
 model(g: Grid, rule: Rule) -> &Model =
     Model(g, plane(), false, rule, false, 3, 4.0, 0.0, 0.0, 0, 0, false, false, 0.0, false, 0, rng(1, 1),
           signal(0), signal(rule.notation()), signal(""), false, universe(LifeLike(0b1000, 0b1100)).unwrap(), false,
-          (0, 0, 0, 0), 0, false, multi_universe(LifeLike(0b1000, 0b1100)).unwrap(), grid(1, 1, Bounded))
+          (0, 0, 0, 0), 0, false, multi_universe(LifeLike(0b1000, 0b1100)).unwrap(), grid(1, 1, Bounded), false)
 
 // The whole window: the board, then the status line and the rule field under it.
 screen(m: &Model) -> &View =
@@ -774,6 +776,15 @@ tick(m: &Model, dt: real)
         m.advance(n)
 
     if m.owed > real(MOST_PER_FRAME) then m.owed = 0.0
+
+// A frame of the window, `dt` seconds after the last: `tick`, and a paused viewer lets the window sleep
+// until something happens. The frame after a sleep is handed all of it, and owes a sixtieth at most.
+// True where the window may sleep.
+frame(m: &Model, dt: real) -> bool
+    tick(m, if m.slept then dt.min(1.0 / 60.0) else dt)
+    m.slept = !m.running
+    m.slept
+end frame
 
 // The keyboard's shortcuts. `true` says the event was dealt with, and the toolkit does not see it.
 //
